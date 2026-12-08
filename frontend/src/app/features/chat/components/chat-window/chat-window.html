@@ -40,9 +40,21 @@
         </div>
         } @else {
         <div class="message-list">
-            @for (message of chatService.messages(); track message.id) {
+            @for (message of chatService.messages(); track message.id; let last = $last) {
             <div class="message-row" [class.user-message]="message.role === 'user'"
                 [class.assistant-message]="message.role === 'assistant'">
+                @if (message.failed) {
+                <div class="message-bubble failed-message" role="alert">
+                    <span>{{ message.content }}</span>
+                    @if (last && !chatService.isLoading()) {
+                    <div class="bubble-actions">
+                        <button type="button" class="bubble-button primary" (click)="retry()">
+                            Try again
+                        </button>
+                    </div>
+                    }
+                </div>
+                } @else {
                 <div class="message-bubble">
                     @if (message.role === 'assistant') {
                     <app-markdown [content]="message.content"></app-markdown>
@@ -50,12 +62,24 @@
                     {{ message.content }}
                     }
                 </div>
+                }
             </div>
             }
-            @if (chatService.isLoading()) {
+            @if (chatService.loadingStage(); as stage) {
             <div class="message-row assistant-message">
-                <div class="message-bubble typing-indicator">
-                    AI is thinking...
+                <div #waitingBubble class="message-bubble typing-indicator" role="status" aria-live="polite">
+                    <span class="typing-text">{{ stageText[stage] }}</span>
+                    <div class="bubble-actions">
+                        <!-- One element relabelled at 30s, so keyboard focus on it survives the stage change. -->
+                        <button type="button" class="bubble-button" (click)="stop()">
+                            {{ stage === 'very-slow' ? 'Cancel' : 'Stop' }}
+                        </button>
+                        @if (stage === 'very-slow') {
+                        <button type="button" class="bubble-button primary" (click)="stopAndRetry()">
+                            Try again
+                        </button>
+                        }
+                    </div>
                 </div>
             </div>
             }

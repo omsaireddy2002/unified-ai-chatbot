@@ -1,11 +1,14 @@
 import { afterEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiError } from '@google/genai';
-import { geminiError, geminiOk, mockGeminiFetch } from '../test-helpers.js';
-import { MAX_ATTEMPTS, generateGeminiResponse } from './gemini.service.js';
+import { HANG, geminiError, geminiOk, mockGeminiFetch } from '../test-helpers.js';
+import { GeminiTimeoutError, MAX_ATTEMPTS, generateGeminiResponse } from './gemini.service.js';
 
 describe('generateGeminiResponse', () => {
-  afterEach(() => mock.restoreAll());
+  afterEach(() => {
+    mock.restoreAll();
+    delete process.env.GEMINI_TIMEOUT_MS;
+  });
 
   it('returns the reply on the first attempt', async () => {
     const fetch = mockGeminiFetch(geminiOk('Hello'));
@@ -58,4 +61,26 @@ describe('generateGeminiResponse', () => {
       assert.equal(fetch.mock.callCount(), 1);
     });
   }
+
+  it('stops with a GeminiTimeoutError at the deadline, without retrying a slow answer', async () => {
+    process.env.GEMINI_TIMEOUT_MS = '50';
+    const fetch = mockGeminiFetch(HANG);
+
+    await assert.rejects(generateGeminiResponse('Hi'), GeminiTimeoutError);
+    assert.equal(fetch.mock.callCount(), 1);
+  });
+
+  it('stops immediately when the caller cancels (not reported as a timeout)', async () => {
+    const fetch = mockGeminiFetch(HANG);
+    const caller = new AbortController();
+
+    const pending = generateGeminiResponse('Hi', caller.signal);
+    setTimeout(() => caller.abort(), 10);
+
+    await assert.rejects(pending, (error: unknown) => {
+      assert.ok(!(error instanceof GeminiTimeoutError));
+      return true;
+    });
+    assert.equal(fetch.mock.callCount(), 1);
+  });
 });

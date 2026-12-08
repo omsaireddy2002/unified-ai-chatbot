@@ -1,29 +1,32 @@
+import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Request, Response } from 'express';
-import { geminiError, geminiOk, mockGeminiFetch } from '../test-helpers.js';
+import { HANG, geminiError, geminiOk, mockGeminiFetch } from '../test-helpers.js';
 import { sendMessage } from './chat.controller.js';
 
+/** Minimal Express response: records status/body and emits 'close' like a real socket. */
 function fakeRes() {
-  const res = {
+  const res = Object.assign(new EventEmitter(), {
     statusCode: 0,
     body: undefined as unknown,
+    writableFinished: false,
     status(code: number) {
       res.statusCode = code;
       return res;
     },
     json(body: unknown) {
       res.body = body;
+      res.writableFinished = true;
+      res.emit('close');
       return res;
     },
-  };
+  });
   return res;
 }
 
-async function post(message: unknown) {
-  const res = fakeRes();
-  await sendMessage({ body: { message } } as Request, res as unknown as Response);
-  return res;
+function post(message: unknown, res = fakeRes()) {
+  return sendMessage({ body: { message } } as Request, res as unknown as Response).then(() => res);
 }
 
 function assertSafe(body: unknown): void {
@@ -32,8 +35,14 @@ function assertSafe(body: unknown): void {
 }
 
 describe('POST /api/chat controller', () => {
-  beforeEach(() => mock.method(console, 'error', () => undefined));
-  afterEach(() => mock.restoreAll());
+  beforeEach(() => {
+    mock.method(console, 'error', () => undefined);
+    mock.method(console, 'info', () => undefined);
+  });
+  afterEach(() => {
+    mock.restoreAll();
+    delete process.env.GEMINI_TIMEOUT_MS;
+  });
 
   it('returns the reply in the existing success format', async () => {
     mockGeminiFetch(geminiOk('**Hello**'));
@@ -84,5 +93,33 @@ describe('POST /api/chat controller', () => {
 
     assert.equal(res.statusCode, 400);
     assert.equal(fetch.mock.callCount(), 0);
+  });
+
+  it('returns 504 with a safe message when Gemini does not answer in time', async () => {
+    process.env.GEMINI_TIMEOUT_MS = '50';
+    mockGeminiFetch(HANG);
+
+    const res = await post('Hi');
+
+    assert.equal(res.statusCode, 504);
+    assert.deepEqual(res.body, {
+      success: false,
+      message: 'The AI took too long to respond. Please try again.',
+    });
+    assertSafe(res.body);
+  });
+
+  it('stops waiting for Gemini when the client disconnects, and sends nothing', async () => {
+    const fetch = mockGeminiFetch(HANG);
+    const res = fakeRes();
+
+    const pending = post('Hi', res);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    res.emit('close'); // user pressed Stop / closed the tab
+
+    await pending;
+    assert.equal(fetch.mock.callCount(), 1);
+    assert.equal(res.statusCode, 0);
+    assert.equal(res.body, undefined);
   });
 });

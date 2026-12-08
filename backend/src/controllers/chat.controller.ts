@@ -1,12 +1,21 @@
 
 import { Request, Response } from 'express';
 import { ApiError } from '@google/genai';
-import { generateGeminiResponse } from '../services/gemini.service.js';
+import { GeminiTimeoutError, generateGeminiResponse } from '../services/gemini.service.js';
 
 export const sendMessage = async (
   req: Request,
   res: Response
 ): Promise<void> => {
+  // If the browser goes away (user pressed Stop / closed the tab) before we answer,
+  // stop waiting for Gemini. 'close' also fires after a normal response, so check that first.
+  const clientGone = new AbortController();
+  res.on('close', () => {
+    if (!res.writableFinished) {
+      clientGone.abort();
+    }
+  });
+
   try {
     const { message } = req.body;
 
@@ -18,13 +27,18 @@ export const sendMessage = async (
       return;
     }
 
-    const reply = await generateGeminiResponse(message.trim());
+    const reply = await generateGeminiResponse(message.trim(), clientGone.signal);
 
     res.status(200).json({
       success: true,
       reply,
     });
   } catch (error) {
+    if (clientGone.signal.aborted) {
+      console.info('Chat request cancelled by the client');
+      return; // nobody is listening any more
+    }
+
     const { status, message } = toClientError(error);
 
     // Server-side only: status + provider message, never the request payload.
@@ -42,6 +56,13 @@ export const sendMessage = async (
 
 /** Maps provider errors to a safe client response; details stay in server logs. */
 function toClientError(error: unknown): { status: number; message: string } {
+  if (error instanceof GeminiTimeoutError) {
+    return {
+      status: 504,
+      message: 'The AI took too long to respond. Please try again.',
+    };
+  }
+
   if (error instanceof ApiError) {
     if (error.status === 429) {
       return {
