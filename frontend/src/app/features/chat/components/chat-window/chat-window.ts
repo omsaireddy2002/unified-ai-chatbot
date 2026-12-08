@@ -3,18 +3,15 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  OnInit,
   afterNextRender,
   afterRenderEffect,
   inject,
   input,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 import { MessageInput } from '../message-input/message-input';
 import { ChatService } from '../../services/chat';
-import { Api } from '../../../../core/services/api';
 import { Markdown } from '../../../../shared/components/markdown/markdown';
 
 /** Distance from the bottom (px) still treated as "following the conversation". */
@@ -34,9 +31,8 @@ export function isNearBottom(
   templateUrl: './chat-window.html',
   styleUrl: './chat-window.scss',
 })
-export class ChatWindow implements OnInit {
+export class ChatWindow {
   readonly chatService = inject(ChatService);
-  private readonly api = inject(Api);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Mobile drawer state, for the menu button's aria-expanded. */
@@ -110,26 +106,10 @@ export class ChatWindow implements OnInit {
 
   selectedMode = 'Auto';
 
-  backendStatus = signal('Checking...');
-  backendConnected = signal(false);
-
   suggestions = [
     'Explain RAG architecture',
     'How does document search work?',
     'Help me write code',
     'Summarize a document',
   ];
-
-  ngOnInit(): void {
-    this.api.checkHealth().subscribe({
-      next: () => {
-        this.backendStatus.set('Backend connected');
-        this.backendConnected.set(true);
-      },
-      error: () => {
-        this.backendStatus.set('Backend disconnected');
-        this.backendConnected.set(false);
-      },
-    });
-  }
 }

@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ChatWindow, NEAR_BOTTOM_THRESHOLD, isNearBottom } from './chat-window';
 import { ChatService } from '../../services/chat';
 import { ChatMessage } from '../../models/chat-message.model';
@@ -40,9 +37,6 @@ describe('ChatWindow smart scrolling', () => {
     const chat = TestBed.inject(ChatService);
     const fixture = TestBed.createComponent(ChatWindow);
     await fixture.whenStable();
-    TestBed.inject(HttpTestingController)
-      .match(() => true)
-      .forEach((req) => req.flush({ success: true, message: 'OK', timestamp: '' }));
 
     // jsdom has no layout: give the scroll container fake geometry with browser-like clamping.
     const el = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.chat-content')!;

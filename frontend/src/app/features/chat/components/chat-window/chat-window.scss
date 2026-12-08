@@ -56,13 +56,6 @@
   font-size: 12px;
 }
 
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-}
-
 .menu-button {
   display: none;
 }
@@ -191,20 +184,6 @@
   max-width: 85%;
   min-width: 0;
   padding: 15px 19px;
-}
-
-.status-dot.connected {
-  background: #16a34a;
-}
-
-.status-dot.disconnected {
-  background: #dc2626;
-}
-
-.backend-status {
-  margin-left: 8px;
-  font-size: 11px;
-  color: #858b98;
 }
 
 .typing-indicator {

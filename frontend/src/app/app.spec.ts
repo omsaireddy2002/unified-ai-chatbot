@@ -6,8 +6,6 @@ import {
 } from '@angular/common/http/testing';
 import { App } from './app';
 
-const HEALTH_URL = 'http://localhost:3000/api/health';
-
 /** jsdom has no matchMedia: a controllable stub for the drawer breakpoint. */
 let mediaListeners: ((event: MediaQueryListEvent) => void)[] = [];
 let mobile = false;
@@ -42,6 +40,7 @@ describe('App', () => {
     httpMock = TestBed.inject(HttpTestingController);
   });
 
+  // Page load makes no HTTP requests (the health-check status dot was removed).
   afterEach(() => httpMock.verify());
 
   function render() {
@@ -50,26 +49,13 @@ describe('App', () => {
     return fixture;
   }
 
-  /** App and ChatWindow each run a health check on init. */
-  function flushHealth(ok: boolean): void {
-    for (const req of httpMock.match(HEALTH_URL)) {
-      if (ok) {
-        req.flush({ success: true, message: 'OK', timestamp: '' });
-      } else {
-        req.flush('down', { status: 503, statusText: 'Service Unavailable' });
-      }
-    }
-  }
-
   it('should create the app', () => {
     const fixture = render();
-    flushHealth(true);
     expect(fixture.componentInstance).toBeTruthy();
   });
 
   it('renders the sidebar, chat window, welcome screen and message input', async () => {
     const fixture = render();
-    flushHealth(true);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
 
@@ -78,28 +64,8 @@ describe('App', () => {
     expect(el.querySelector('app-message-input textarea')).not.toBeNull();
     expect(el.querySelector('h1')?.textContent).toContain('How can I help you today?');
     expect(el.querySelectorAll('.suggestion-card').length).toBe(4);
-  });
-
-  it('shows the backend status from the health check', async () => {
-    const fixture = render();
-    flushHealth(true);
-    await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
-
-    expect(fixture.componentInstance.backendStatus()).toBe('OK');
-    expect(el.querySelector('.backend-status')?.textContent).toContain('Backend connected');
-    expect(el.querySelector('.status-dot.connected')).not.toBeNull();
-  });
-
-  it('reports a failed health check', async () => {
-    const fixture = render();
-    flushHealth(false);
-    await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
-
-    expect(fixture.componentInstance.backendStatus()).toBe('Backend connection failed');
-    expect(el.querySelector('.backend-status')?.textContent).toContain('Backend disconnected');
-    expect(el.querySelector('.status-dot.disconnected')).not.toBeNull();
+    expect(el.querySelector('.mode-selector')?.textContent?.trim()).toBe('Auto mode');
+    expect(el.querySelector('.status-dot, .backend-status')).toBeNull();
   });
 
   describe('mobile sidebar drawer', () => {
@@ -116,8 +82,7 @@ describe('App', () => {
 
     async function setup() {
       const fixture = render();
-      flushHealth(true);
-      await fixture.whenStable();
+        await fixture.whenStable();
       const el = fixture.nativeElement as HTMLElement;
       const q = <T extends HTMLElement>(selector: string) => el.querySelector<T>(selector)!;
       const drawerItems = () => Array.from(el.querySelectorAll<HTMLElement>('app-sidebar button'));
@@ -241,8 +206,7 @@ describe('App', () => {
     it('keeps the sidebar as a normal, reachable, non-modal region', async () => {
       setViewport(false);
       const fixture = render();
-      flushHealth(true);
-      await fixture.whenStable();
+        await fixture.whenStable();
       const el = fixture.nativeElement as HTMLElement;
       const sidebar = el.querySelector('app-sidebar')!;
       const newChat = el.querySelector<HTMLButtonElement>('.new-chat-button')!;

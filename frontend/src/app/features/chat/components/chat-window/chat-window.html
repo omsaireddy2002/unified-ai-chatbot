@@ -12,14 +12,7 @@
         </div>
 
         <div class="mode-selector">
-            <span class="status-dot" [class.connected]="backendConnected()"
-                [class.disconnected]="!backendConnected()"></span>
-
             {{ selectedMode }} mode
-
-            <span class="backend-status">
-                {{ backendStatus() }}
-            </span>
         </div>
     </header>
 
