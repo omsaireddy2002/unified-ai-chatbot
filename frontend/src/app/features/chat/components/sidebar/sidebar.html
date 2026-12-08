@@ -1,0 +1,40 @@
+
+<aside class="sidebar">
+
+  <div class="sidebar-header">
+    <h2>Unified AI</h2>
+    <span class="logo">AI</span>
+    <button
+      type="button"
+      class="sidebar-close"
+      aria-label="Close sidebar"
+      (click)="closed.emit()"
+    >✕</button>
+  </div>
+
+  <button class="new-chat-button">
+    <span>+</span>
+    New chat
+  </button>
+
+  <div class="conversation-section">
+    <p class="section-title">RECENT CHATS</p>
+
+    @for (conversation of conversations; track conversation) {
+      <button class="conversation-item">
+        <span class="chat-icon">◷</span>
+        <span>{{ conversation }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-avatar">O</div>
+
+    <div class="user-info">
+      <strong>My Account</strong>
+      <small>Personal workspace</small>
+    </div>
+  </div>
+
+</aside>

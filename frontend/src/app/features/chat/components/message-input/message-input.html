@@ -1,0 +1,40 @@
+
+<div class="input-container">
+
+  <div class="message-box">
+
+    <textarea
+      #textarea
+      (input)="onInput()"
+      (keydown)="onKeyDown($event)"
+      aria-label="Message"
+      placeholder="Ask anything..."
+      rows="2"
+    ></textarea>
+
+    <div class="input-actions">
+
+      <label class="attach-button">
+        <span>＋</span>
+        Attach documents
+        <input type="file" accept=".pdf,.docx,.txt" multiple hidden />
+      </label>
+
+      <button
+        class="send-button"
+        [disabled]="!message().trim() || isLoading()"
+        (click)="sendMessage()"
+        aria-label="Send message"
+      >
+        ↑
+      </button>
+
+    </div>
+
+  </div>
+
+  <p class="input-disclaimer">
+    AI can make mistakes. Verify important information.
+  </p>
+
+</div>

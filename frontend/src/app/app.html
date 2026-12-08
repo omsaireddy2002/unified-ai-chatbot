@@ -1,0 +1,22 @@
+<div class="app-layout" [class.sidebar-open]="sidebarOpen()">
+  <app-sidebar
+    id="app-sidebar"
+    [attr.role]="sidebarOpen() ? 'dialog' : null"
+    [attr.aria-modal]="sidebarOpen() ? 'true' : null"
+    [attr.aria-label]="sidebarOpen() ? 'Sidebar' : null"
+    [attr.inert]="isMobile() && !sidebarOpen() ? '' : null"
+    (closed)="closeSidebar()"
+  ></app-sidebar>
+
+  @if (sidebarOpen()) {
+  <div class="sidebar-backdrop" (click)="closeSidebar()" aria-hidden="true"></div>
+  }
+
+  <!-- Background is inert while the modal drawer is open. -->
+  <main class="main-content" [attr.inert]="sidebarOpen() ? '' : null">
+    <app-chat-window
+      [menuOpen]="sidebarOpen()"
+      (menuClicked)="toggleSidebar()"
+    ></app-chat-window>
+  </main>
+</div>

@@ -1,0 +1,76 @@
+<section class="chat-window">
+
+    <header class="chat-header">
+        <button type="button" class="menu-button" [attr.aria-label]="menuOpen() ? 'Close sidebar' : 'Open sidebar'"
+            aria-controls="app-sidebar" [attr.aria-expanded]="menuOpen()" (click)="menuClicked.emit()">
+            <span aria-hidden="true">☰</span>
+        </button>
+
+        <div class="chat-title">
+            <h3>New conversation</h3>
+            <p>Ask anything or upload your documents</p>
+        </div>
+
+        <div class="mode-selector">
+            <span class="status-dot" [class.connected]="backendConnected()"
+                [class.disconnected]="!backendConnected()"></span>
+
+            {{ selectedMode }} mode
+
+            <span class="backend-status">
+                {{ backendStatus() }}
+            </span>
+        </div>
+    </header>
+
+    <main class="chat-content" #scrollContainer>
+
+        @if (chatService.messages().length === 0) {
+        <div class="welcome-section">
+            <div class="welcome-icon">AI</div>
+
+            <h1>How can I help you today?</h1>
+
+            <p>
+                Your intelligent assistant for conversations,
+                documents and company knowledge.
+            </p>
+
+            <div class="suggestion-list">
+                @for (suggestion of suggestions; track suggestion) {
+                <button class="suggestion-card">
+                    {{ suggestion }}
+                    <span>→</span>
+                </button>
+                }
+            </div>
+        </div>
+        } @else {
+        <div class="message-list">
+            @for (message of chatService.messages(); track message.id) {
+            <div class="message-row" [class.user-message]="message.role === 'user'"
+                [class.assistant-message]="message.role === 'assistant'">
+                <div class="message-bubble">
+                    @if (message.role === 'assistant') {
+                    <app-markdown [content]="message.content"></app-markdown>
+                    } @else {
+                    {{ message.content }}
+                    }
+                </div>
+            </div>
+            }
+            @if (chatService.isLoading()) {
+            <div class="message-row assistant-message">
+                <div class="message-bubble typing-indicator">
+                    AI is thinking...
+                </div>
+            </div>
+            }
+        </div>
+        }
+
+    </main>
+
+    <app-message-input></app-message-input>
+
+</section>

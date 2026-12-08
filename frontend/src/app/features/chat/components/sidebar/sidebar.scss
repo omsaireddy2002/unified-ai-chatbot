@@ -1,0 +1,155 @@
+
+:host {
+  display: block;
+  width: 260px;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 20px 14px;
+  box-sizing: border-box;
+  background: #20232b;
+  color: #ffffff;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+
+  h2 {
+    font-size: 20px;
+    margin: 0;
+  }
+
+  .logo {
+    background: #4f46e5;
+    padding: 7px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+}
+
+.new-chat-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #454955;
+  border-radius: 8px;
+  background: #343944;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+
+  &:hover {
+    background: #414653;
+  }
+}
+
+.conversation-section {
+  margin-top: 30px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.section-title {
+  color: #9299a6;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.conversation-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #d5d8df;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+
+  &:hover {
+    background: #343944;
+  }
+}
+
+.chat-icon {
+  color: #9299a6;
+}
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 15px;
+  border-top: 1px solid #414653;
+}
+
+.user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #4f46e5;
+  font-weight: bold;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    font-size: 13px;
+  }
+
+  small {
+    color: #9299a6;
+    font-size: 11px;
+  }
+}
+
+/* Close button exists only for the mobile drawer. */
+.sidebar-close {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .sidebar-header .logo {
+    margin-left: auto;
+    margin-right: 10px;
+  }
+
+  .sidebar-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #454955;
+    border-radius: 8px;
+    background: transparent;
+    color: #d5d8df;
+    font-size: 14px;
+
+    &:hover,
+    &:focus-visible {
+      background: #343944;
+      color: #ffffff;
+    }
+  }
+}

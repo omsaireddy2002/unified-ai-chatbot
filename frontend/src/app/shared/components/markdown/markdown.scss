@@ -1,0 +1,206 @@
+app-markdown {
+  display: block;
+  min-width: 0;
+}
+
+.markdown-body {
+  color: #20232b;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote,
+  table,
+  pre {
+    margin: 0 0 12px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 20px 0 8px;
+    color: #111827;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  h2 {
+    font-size: 17px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #eef0f4;
+  }
+
+  h3 {
+    font-size: 15px;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: 14px;
+  }
+
+  strong {
+    font-weight: 600;
+    color: #111827;
+  }
+
+  ul,
+  ol {
+    padding-left: 22px;
+  }
+
+  li {
+    margin: 4px 0;
+    padding-left: 2px;
+
+    > ul,
+    > ol {
+      margin: 4px 0 0;
+    }
+  }
+
+  ul > li::marker {
+    color: #4f46e5;
+  }
+
+  ol > li::marker {
+    color: #4f46e5;
+    font-weight: 600;
+  }
+
+  a {
+    color: #4f46e5;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: #3730a3;
+    }
+  }
+
+  blockquote {
+    padding: 8px 14px;
+    border-left: 3px solid #818cf8;
+    border-radius: 0 8px 8px 0;
+    background: #f5f5ff;
+    color: #555c6b;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  hr {
+    margin: 18px 0;
+    border: none;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+    font-size: 0.88em;
+  }
+
+  :not(pre) > code {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #f1f0fe;
+    color: #4338ca;
+  }
+
+  /* Code blocks: header is inserted by the Markdown component. */
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    padding: 6px 12px;
+    border-radius: 10px 10px 0 0;
+    background: #2a2d3a;
+    color: #a5abba;
+    font-size: 12px;
+    text-transform: lowercase;
+  }
+
+  .copy-button {
+    padding: 3px 10px;
+    border: 1px solid #454a5c;
+    border-radius: 6px;
+    background: transparent;
+    color: #d4d8e2;
+    font-size: 12px;
+
+    &:hover,
+    &:focus-visible {
+      border-color: #818cf8;
+      color: #ffffff;
+    }
+  }
+
+  pre {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #1e1f29;
+    color: #e6e8ef;
+    overflow-x: auto;
+    white-space: pre;
+    overflow-wrap: normal;
+
+    &.code-block {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+
+    code {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  }
+
+  /* Tables scroll horizontally instead of stretching the bubble. */
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 13px;
+    overflow-wrap: normal;
+  }
+
+  th,
+  td {
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #f5f6fa;
+    font-weight: 600;
+  }
+
+  tr:nth-child(even) td {
+    background: #fafbfd;
+  }
+}

@@ -1,0 +1,69 @@
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100vh;
+}
+
+.app-layout {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Mobile: the sidebar becomes an off-canvas drawer. Desktop is unchanged. */
+
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  app-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    width: min(260px, 85vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    /* Closing: hide (and drop from the tab order) only after the slide-out finishes. */
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  .sidebar-open app-sidebar {
+    transform: none;
+    visibility: visible;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
+    /*
+     * Opening: become visible immediately. A transitioned visibility stays "hidden" at the
+     * start of the transition, which made focus() on the close button a silent no-op.
+     */
+    transition: transform 0.2s ease, visibility 0s;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(15, 17, 23, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-sidebar,
+  .sidebar-open app-sidebar {
+    transition: none;
+  }
+}
