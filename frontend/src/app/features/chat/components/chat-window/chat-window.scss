@@ -56,13 +56,6 @@
   font-size: 12px;
 }
 
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-}
-
 .menu-button {
   display: none;
 }
@@ -193,24 +186,60 @@
   padding: 15px 19px;
 }
 
-.status-dot.connected {
-  background: #16a34a;
-}
-
-.status-dot.disconnected {
-  background: #dc2626;
-}
-
-.backend-status {
-  margin-left: 8px;
-  font-size: 11px;
-  color: #858b98;
-}
-
 .typing-indicator {
   color: #858b98;
+}
+
+/* Only the text pulses, not the buttons. */
+.typing-text {
   font-style: italic;
   animation: pulse 1.5s ease-in-out infinite;
+}
+
+.assistant-message .failed-message {
+  border-color: #fecaca;
+  background: #fff7f7;
+  color: #991b1b;
+}
+
+.bubble-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.bubble-button {
+  padding: 5px 12px;
+  border: 1px solid #dfe2e9;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #555c6b;
+  font-size: 12px;
+
+  &:hover,
+  &:focus-visible {
+    border-color: #818cf8;
+    color: #4f46e5;
+  }
+
+  &.primary {
+    border-color: #4f46e5;
+    background: #4f46e5;
+    color: #ffffff;
+
+    &:hover,
+    &:focus-visible {
+      background: #4338ca;
+      color: #ffffff;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-text {
+    animation: none;
+  }
 }
 
 @keyframes pulse {

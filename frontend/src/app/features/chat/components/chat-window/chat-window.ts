@@ -3,18 +3,18 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  OnInit,
+  Injector,
   afterNextRender,
   afterRenderEffect,
+  effect,
   inject,
   input,
   output,
-  signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { MessageInput } from '../message-input/message-input';
-import { ChatService } from '../../services/chat';
-import { Api } from '../../../../core/services/api';
+import { ChatService, LoadingStage } from '../../services/chat';
 import { Markdown } from '../../../../shared/components/markdown/markdown';
 
 /** Distance from the bottom (px) still treated as "following the conversation". */
@@ -34,10 +34,11 @@ export function isNearBottom(
   templateUrl: './chat-window.html',
   styleUrl: './chat-window.scss',
 })
-export class ChatWindow implements OnInit {
+export class ChatWindow {
   readonly chatService = inject(ChatService);
-  private readonly api = inject(Api);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private readonly messageInput = viewChild.required(MessageInput);
 
   /** Mobile drawer state, for the menu button's aria-expanded. */
   readonly menuOpen = input(false);
@@ -54,6 +55,8 @@ export class ChatWindow implements OnInit {
 
   private lastSeenMessageId: number | undefined;
 
+  private readonly waitingBubble = viewChild<ElementRef<HTMLElement>>('waitingBubble');
+
   constructor() {
     // Native passive listener: scroll intent is a plain field, so scrolling never triggers change detection.
     afterNextRender(() => {
@@ -69,6 +72,7 @@ export class ChatWindow implements OnInit {
     afterRenderEffect(() => {
       const messages = this.chatService.messages();
       this.chatService.isLoading();
+      this.chatService.loadingStage(); // the waiting bubble grows at each stage
       const el = this.scrollContainer()?.nativeElement;
       if (!el) {
         return;
@@ -85,6 +89,19 @@ export class ChatWindow implements OnInit {
       }
       if (this.followLatest) {
         this.scrollToBottom(el);
+      }
+    });
+
+    // A reply or error removes the waiting bubble, including a focused Stop/Cancel button.
+    // A component effect runs in its parent view's change detection, before this component's
+    // template is refreshed, so the old bubble (and viewChild) is still in the DOM here.
+    effect(() => {
+      if (this.chatService.loadingStage() !== null) {
+        return;
+      }
+      const bubble = untracked(this.waitingBubble)?.nativeElement;
+      if (bubble?.contains(document.activeElement)) {
+        this.refocusIfLost();
       }
     });
   }
@@ -108,10 +125,45 @@ export class ChatWindow implements OnInit {
     this.programmaticScrollTop = el.scrollTop;
   }
 
+  stop(): void {
+    this.chatService.stop();
+    this.refocusIfLost();
+  }
+
+  stopAndRetry(): void {
+    this.chatService.stopAndRetry();
+    this.refocusIfLost();
+  }
+
+  retry(): void {
+    this.chatService.retry();
+    this.refocusIfLost();
+  }
+
+  /**
+   * The clicked button may be removed by the next render, dropping keyboard focus to <body>.
+   * Send it to the message box then, but leave it alone if it is still (or now) somewhere else.
+   * Safe to request twice in one render: the second check finds focus already in place.
+   */
+  private refocusIfLost(): void {
+    afterNextRender(
+      () => {
+        const active = document.activeElement;
+        if (!active || active === document.body || !active.isConnected) {
+          this.messageInput().focus();
+        }
+      },
+      { injector: this.injector },
+    );
+  }
+
   selectedMode = 'Auto';
 
-  backendStatus = signal('Checking...');
-  backendConnected = signal(false);
+  readonly stageText: Record<LoadingStage, string> = {
+    thinking: 'AI is thinking...',
+    slow: 'This is taking longer than usual...',
+    'very-slow': 'Still waiting for a response. You can keep waiting or try again.',
+  };
 
   suggestions = [
     'Explain RAG architecture',
@@ -119,17 +171,4 @@ export class ChatWindow implements OnInit {
     'Help me write code',
     'Summarize a document',
   ];
-
-  ngOnInit(): void {
-    this.api.checkHealth().subscribe({
-      next: () => {
-        this.backendStatus.set('Backend connected');
-        this.backendConnected.set(true);
-      },
-      error: () => {
-        this.backendStatus.set('Backend disconnected');
-        this.backendConnected.set(false);
-      },
-    });
-  }
 }

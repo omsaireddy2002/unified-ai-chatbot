@@ -4,14 +4,12 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
-  OnInit,
   afterNextRender,
   inject,
   signal,
 } from '@angular/core';
 import { Sidebar } from './features/chat/components/sidebar/sidebar';
 import { ChatWindow } from './features/chat/components/chat-window/chat-window';
-import { Api } from './core/services/api';
 
 /** Must match the drawer breakpoint in app.scss. */
 export const MOBILE_QUERY = '(max-width: 650px)';
@@ -30,12 +28,9 @@ const FOCUSABLE =
     '(document:keydown)': 'onDocumentKeydown($event)',
   },
 })
-export class App implements OnInit {
-  private readonly api = inject(Api);
+export class App {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-
-  backendStatus = signal('Checking backend...');
 
   /** True below the drawer breakpoint; the drawer, its dialog semantics and inert only apply then. */
   readonly isMobile = signal(false);
@@ -55,18 +50,6 @@ export class App implements OnInit {
     };
     query.addEventListener('change', onChange);
     inject(DestroyRef).onDestroy(() => query.removeEventListener('change', onChange));
-  }
-
-  ngOnInit(): void {
-    this.api.checkHealth().subscribe({
-      next: (response) => {
-        this.backendStatus.set(response.message);
-      },
-      error: (error) => {
-        this.backendStatus.set('Backend connection failed');
-        console.error('Backend health check failed:', error?.status ?? error);
-      },
-    });
   }
 
   toggleSidebar(): void {

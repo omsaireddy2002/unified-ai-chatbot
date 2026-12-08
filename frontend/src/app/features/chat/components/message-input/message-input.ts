@@ -24,6 +24,10 @@ export class MessageInput {
 
   readonly isLoading = this.chatService.isLoading;
 
+  focus(): void {
+    this.textarea().nativeElement.focus();
+  }
+
   onInput(): void {
     this.message.set(this.textarea().nativeElement.value);
   }

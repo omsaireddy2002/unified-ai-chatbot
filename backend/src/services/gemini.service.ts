@@ -13,8 +13,28 @@ export const MAX_ATTEMPTS = 4;
 
 /** First backoff delay; doubles per retry (300 → 600 → 1200 ms, plus jitter). */
 function retryBaseDelayMs(): number {
-  const value = Number(process.env.GEMINI_RETRY_BASE_DELAY_MS);
-  return Number.isFinite(value) && value >= 0 ? value : 300;
+  return envMs('GEMINI_RETRY_BASE_DELAY_MS', 300);
+}
+
+/**
+ * Hard limit for the whole call, retries included. A slow answer is NOT cancelled and retried
+ * (it would start from zero and may be billed twice); it may run until this deadline.
+ */
+function totalTimeoutMs(): number {
+  return envMs('GEMINI_TIMEOUT_MS', 90_000);
+}
+
+function envMs(name: string, fallback: number): number {
+  const value = Number(process.env[name]);
+  return process.env[name] && Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
+/** Thrown when Gemini did not answer within GEMINI_TIMEOUT_MS. */
+export class GeminiTimeoutError extends Error {
+  constructor() {
+    super('Gemini did not respond in time');
+    this.name = 'GeminiTimeoutError';
+  }
 }
 
 /**
@@ -22,7 +42,9 @@ function retryBaseDelayMs(): number {
  * can tell provider overload / rate limiting apart from internal errors.
  */
 export async function generateGeminiResponse(
-  prompt: string
+  prompt: string,
+  /** Aborted when the caller no longer wants the answer (e.g. the user cancelled). */
+  signal?: AbortSignal
 ): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
 
@@ -46,10 +68,24 @@ export async function generateGeminiResponse(
     },
   });
 
-  const response = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-    contents: prompt,
-  });
+  const deadline = AbortSignal.timeout(totalTimeoutMs());
+  const abortSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
+
+  let response;
+  try {
+    // An aborted signal stops the request and any pending retry.
+    // Note: Google may still bill for work it already started.
+    response = await ai.models.generateContent({
+      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      contents: prompt,
+      config: { abortSignal },
+    });
+  } catch (error) {
+    if (deadline.aborted && !signal?.aborted) {
+      throw new GeminiTimeoutError();
+    }
+    throw error;
+  }
 
   const answer = response.text;
 
